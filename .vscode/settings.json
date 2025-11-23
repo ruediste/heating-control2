@@ -1,3 +1,13 @@
 {
-  "C_Cpp.intelliSenseEngine": "default"
+  "C_Cpp.intelliSenseEngine": "default",
+  "idf.flashType": "JTAG",
+  "idf.port": "/dev/ttyACM0",
+  "idf.openOcdConfigs": ["interface/esp_usb_jtag.cfg", "target/esp32s3.cfg"],
+  "idf.pythonInstallPath": "/usr/bin/python3",
+  "idf.espIdfPath": "/home/ruedi/esp/v5.5.1/esp-idf",
+  "idf.toolsPath": "/home/ruedi/.espressif",
+  "files.associations": {
+    "*.json": "jsonc",
+    "main.h": "c"
+  }
 }

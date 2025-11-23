@@ -1,0 +1,9 @@
+dependencies:
+  espressif/arduino-esp32:
+    require: public
+    version: ^3.1.1
+description: Arduino NVS library for ESP32
+files:
+  exclude:
+    - examples/
+license: MIT
