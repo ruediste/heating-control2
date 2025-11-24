@@ -1,9 +1,11 @@
 #include "websocket.h"
 #include "ESPAsyncWebServer.h"
 #include "webServer.h"
+#include "esp_log.h"
 
 namespace websocket
 {
+    static const char *TAG = "websocket";
     AsyncWebSocket ws("/api/ws");
 
     std::unordered_map<MessageType, MessageEntry> lastMessages;
@@ -84,7 +86,7 @@ namespace websocket
         va_start(args, format);
         vsnprintf(buffer, sizeof(buffer), format, args);
         va_end(args);
-        Serial.print(buffer);
+        ESP_LOGD(TAG, "%s", buffer);
     }
 
     uint8_t *receiveBuffer = nullptr;

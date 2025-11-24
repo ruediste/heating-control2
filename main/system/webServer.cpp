@@ -1,8 +1,10 @@
 #include "webServer.h"
 #include "LittleFS.h"
+#include "esp_log.h"
 
 namespace webServer
 {
+    static const char *TAG = "webServer";
     AsyncWebServer server(80);
 
     AsyncCallbackWebHandler *stringBodyHandler(const char *uri, WebRequestMethodComposite method, std::function<void(AsyncWebServerRequest *request, String *body)> onRequest)
@@ -53,7 +55,7 @@ namespace webServer
 
     void startWebServer()
     {
-        Serial.println("Starting webserver ...");
+        ESP_LOGI(TAG, "Starting webserver ...");
         server.begin();
     }
 }

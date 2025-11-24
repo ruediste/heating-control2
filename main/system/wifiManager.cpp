@@ -9,9 +9,11 @@
 #include "webServer.h"
 #include <list>
 #include <WiFi.h>
+#include "esp_log.h"
 
 namespace wifiManager
 {
+    static const char *TAG = "wifiManager";
 
     DNSServer dnsServer;
 
@@ -91,16 +93,16 @@ namespace wifiManager
 
     void printWifiConfig()
     {
-        Serial.println("Wifi Config:");
-        Serial.println("  Operation Mode: " + String((uint8_t)wifiOperationMode));
-        Serial.println("  Device Name: " + deviceName);
-        Serial.println("  Wifi Station SSID: " + wifiStaSsid);
-        Serial.println("  Wifi Station PWD: " + wifiStaPwd);
-        Serial.println("  Wifi AP SSID: " + wifiApSsid);
-        Serial.println("  Wifi AP PWD: " + wifiApPwd);
-        Serial.println("  Station config available: " + String(wifiStationConfigAvailable()));
-        Serial.println("  AP config available: " + String(wifiApConfigAvailable()));
-        Serial.println("---");
+        ESP_LOGI(TAG, "Wifi Config:");
+        ESP_LOGI(TAG, "  Operation Mode: %d", (uint8_t)wifiOperationMode);
+        ESP_LOGI(TAG, "  Device Name: %s", deviceName.c_str());
+        ESP_LOGI(TAG, "  Wifi Station SSID: %s", wifiStaSsid.c_str());
+        ESP_LOGI(TAG, "  Wifi Station PWD: %s", wifiStaPwd.c_str());
+        ESP_LOGI(TAG, "  Wifi AP SSID: %s", wifiApSsid.c_str());
+        ESP_LOGI(TAG, "  Wifi AP PWD: %s", wifiApPwd.c_str());
+        ESP_LOGI(TAG, "  Station config available: %s", wifiStationConfigAvailable() ? "true" : "false");
+        ESP_LOGI(TAG, "  AP config available: %s", wifiApConfigAvailable() ? "true" : "false");
+        ESP_LOGI(TAG, "---");
     }
 
     void setup()
@@ -154,7 +156,7 @@ namespace wifiManager
                 "/api/wifiConfig",
                 [](AsyncWebServerRequest *request, JsonVariant &json)
                 {
-                    Serial.println("Receiving WifiConfig...");
+                    ESP_LOGI(TAG, "Receiving WifiConfig...");
                     JsonObject jsonObj = json.as<JsonObject>();
                     wifiOperationMode = (WifiOperationMode)jsonObj["wifiOperationMode"].as<int>();
                     deviceName = jsonObj["deviceName"].as<String>();
@@ -182,10 +184,10 @@ namespace wifiManager
 
     void startMdns()
     {
-        Serial.println("Starting mDNS...");
+        ESP_LOGI(TAG, "Starting mDNS...");
         if (!MDNS.begin(deviceName.c_str()))
         {
-            Serial.println("Error starting mDNS");
+            ESP_LOGE(TAG, "Error starting mDNS");
         }
     }
 
@@ -199,7 +201,7 @@ namespace wifiManager
             // make sure the access point is switched off
             if (wifiApStatus != WifiApStatus::OFF)
             {
-                Serial.println("Stopping AP...");
+                ESP_LOGI(TAG, "Stopping AP...");
                 wifiApStatus = WifiApStatus::OFF;
                 statusPollingManager.bump();
                 WiFi.enableAP(false);
@@ -211,7 +213,7 @@ namespace wifiManager
             switch (wifiApStatus)
             {
             case WifiApStatus::OFF:
-                Serial.println("Starting AP...");
+                ESP_LOGI(TAG, "Starting AP...");
                 wifiApStatus = WifiApStatus::STARTED;
                 statusPollingManager.bump();
                 WiFi.softAP(wifiApSsid, wifiApPwd);
@@ -240,7 +242,7 @@ namespace wifiManager
             switch (wifiStationStatus)
             {
             case WifiStationStatus::OFF:
-                Serial.println("Connecting to WiFi Network '" + wifiStaSsid + "' with PWD '" + wifiStaPwd + "'");
+                ESP_LOGI(TAG, "Connecting to WiFi Network '%s' with PWD '%s'", wifiStaSsid.c_str(), wifiStaPwd.c_str());
                 wifiStationStatus = WifiStationStatus::CONNECTING;
                 statusPollingManager.bump();
                 WiFi.begin(wifiStaSsid.c_str(), wifiStaPwd.c_str());
@@ -250,7 +252,7 @@ namespace wifiManager
                 {
                     wifiStationStatus = WifiStationStatus::CONNECTED;
                     statusPollingManager.bump();
-                    Serial.println("Wifi Connected. IP: " + WiFi.localIP().toString());
+                    ESP_LOGI(TAG, "Wifi Connected. IP: %s", WiFi.localIP().toString().c_str());
                     startMdns();
                     webServer::startWebServer();
                 }

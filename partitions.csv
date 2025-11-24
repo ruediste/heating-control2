@@ -3,4 +3,4 @@
 nvs,      data, nvs,     ,    0x5000,
 app0,     app,  ota_0,   , 0x140000,
 ring,     data, undefined,  , 0x130000,
-frontend,   data, littlefs, ,0x070000
+frontend,   data, littlefs, ,0x100000

@@ -81,14 +81,13 @@ namespace main
 
   void setup()
   {
-    Serial.begin(115200);
+    // Serial.begin(115200);
     // pinMode(LED, OUTPUT);
 
     analogReadResolution(12);
 
     NVS.begin();
 
-    Serial.println(F("Initializing Web FS..."));
     ESP_LOGI(TAG, "Initializing LittleFS...");
     if (LittleFS.begin(false, "/littlefs", 10, "frontend"))
     {
@@ -107,17 +106,26 @@ namespace main
     systemStatus::setup();
     websocket::setup();
     webServer::setup();
-    temperatureLogger::setup();
-    dataLogging::initialize();
+    // temperatureLogger::setup();
+    // dataLogging::initialize();
     sntpClient::setup();
-    Serial.println("Setup complete");
+    ESP_LOGI(TAG, "Setup complete");
   }
+
+  unsigned long lastLogTime = 0;
 
   void loop()
   {
+    // output a log message every second
+    unsigned long currentTime = millis();
+    if (currentTime - lastLogTime >= 1000)
+    {
+      lastLogTime = currentTime;
+      ESP_LOGI(TAG, "System running. Uptime: %lu seconds", currentTime / 1000);
+    }
     wifiManager::loop();
     websocket::loop();
-    temperatureLogger::loop();
+    // temperatureLogger::loop();
 
     delay(1);
   }
